@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-program-risk-simulator"
+version = "0.1.0"
+description = "Monte Carlo schedule and cost risk simulator for enterprise programs: DAG critical path, PERT-Beta sampling, data-residency audit, COCOMO II staffing and a Streamlit dashboard."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Eduardo Godinez" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "networkx>=3.2",
+    "matplotlib>=3.8",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "streamlit>=1.35",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+risk-sim = "src.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]

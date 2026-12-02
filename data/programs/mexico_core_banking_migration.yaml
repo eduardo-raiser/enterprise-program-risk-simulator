@@ -1,0 +1,104 @@
+# Fictional core-banking replacement for a mid-size Mexican bank. Illustrative inputs only.
+name: Mexico Core Banking Migration
+description: >-
+  Replace a 20-year-old core banking system with a modern platform, migrate 4.2M customer
+  accounts and cut over in a single weekend. Customer data stays in Mexico; analytics
+  workloads run in US-EAST under a controlled-transfer policy.
+region: MX-CENTRAL
+target_deadline_weeks: 54
+approved_budget_usd: 6300000
+weekly_burn_rate_usd: 105000
+team_size: 14
+team_velocity: 1.0
+estimated_ksloc: 22
+cocomo_ratings: { CPLX: H, RELY: VH, DATA: H, PMAT: N, APEX: L }
+
+architecture_constraints:
+  handles_pii: true
+  residency_policy: CONTROLLED_TRANSFER
+  storage_region: MX-CENTRAL
+  processing_regions: [MX-CENTRAL, US-EAST]
+  replication_regions: [MX-CENTRAL]
+  max_cross_region_latency_ms: 220
+  cross_region_calls_per_request: 2
+
+tasks:
+  - { id: MIG-01, name: "Discovery and system inventory", workstream: Migration, crew: 4,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 7 }, depends_on: [] }
+  - { id: ARC-01, name: "Target architecture and integration design", workstream: Architecture, crew: 4,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 8 }, depends_on: [MIG-01] }
+  - { id: SEC-01, name: "Security and access model", workstream: Security, crew: 3,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 7 }, depends_on: [ARC-01] }
+  - { id: DAT-01, name: "Data profiling and cleansing", workstream: Data, crew: 5,
+      estimate: { optimistic: 4, most_likely: 7, pessimistic: 13 }, depends_on: [MIG-01] }
+  - { id: DAT-02, name: "Customer golden record (MDM)", workstream: Data, crew: 5,
+      estimate: { optimistic: 5, most_likely: 8, pessimistic: 14 }, depends_on: [DAT-01, ARC-01] }
+  - { id: CORE-01, name: "Core platform configuration", workstream: Core, crew: 6,
+      estimate: { optimistic: 6, most_likely: 9, pessimistic: 15 }, depends_on: [ARC-01] }
+  - { id: CORE-02, name: "Product catalogue and pricing", workstream: Core, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [CORE-01] }
+  - { id: INT-01, name: "Channels and SPEI payments integration", workstream: Integration, crew: 5,
+      estimate: { optimistic: 5, most_likely: 8, pessimistic: 14 }, depends_on: [CORE-01] }
+  - { id: INT-02, name: "Regulatory reporting (CNBV)", workstream: Integration, crew: 3,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [CORE-01, DAT-02] }
+  - { id: MIG-02, name: "Migration rehearsal 1 (functional)", workstream: Migration, crew: 5,
+      estimate: { optimistic: 5, most_likely: 7, pessimistic: 11 }, depends_on: [DAT-02, CORE-02] }
+  - { id: MIG-03, name: "Migration rehearsal 2 (full volume)", workstream: Migration, crew: 5,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 8 }, depends_on: [MIG-02, INT-01] }
+  - { id: QA-01, name: "User acceptance testing", workstream: Quality, crew: 4,
+      estimate: { optimistic: 5, most_likely: 7, pessimistic: 12 }, depends_on: [INT-01, INT-02, MIG-02, SEC-01] }
+  - { id: TRN-01, name: "Branch training and change management", workstream: Change, crew: 3,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [CORE-02] }
+  - { id: CUT-01, name: "Cutover weekend and go/no-go", workstream: Cutover, crew: 6,
+      estimate: { optimistic: 1, most_likely: 2, pessimistic: 4 }, depends_on: [MIG-03, QA-01, TRN-01] }
+  - { id: CUT-02, name: "Hypercare and decommissioning plan", workstream: Cutover, crew: 5,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [CUT-01] }
+
+risk_register:
+  - id: RSK-01
+    name: Legacy data quality worse than profiled
+    category: Data
+    probability: 0.50
+    affected_tasks: [DAT-01, DAT-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 10 }
+    cost_impact_usd: 110000
+    mitigation: { name: Early full-population profiling sprint, cost_usd: 55000, probability_reduction: 0.35, impact_reduction: 0.25 }
+  - id: RSK-02
+    name: Core vendor delivers late patches for local regulation
+    category: Vendor
+    probability: 0.35
+    affected_tasks: [CORE-01, INT-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 5, pessimistic: 11 }
+    cost_impact_usd: 90000
+    mitigation: { name: Vendor escalation path with contractual SLAs, cost_usd: 40000, probability_reduction: 0.30, impact_reduction: 0.20 }
+  - id: RSK-03
+    name: First rehearsal fails reconciliation
+    category: Migration
+    probability: 0.45
+    affected_tasks: [MIG-02, MIG-03]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 3, pessimistic: 7 }
+    cost_impact_usd: 70000
+    mitigation: { name: Automated reconciliation harness, cost_usd: 65000, probability_reduction: 0.35, impact_reduction: 0.30 }
+  - id: RSK-04
+    name: Regulator requests additional cutover assurance
+    category: Regulatory
+    probability: 0.25
+    affected_tasks: [CUT-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 8 }
+    cost_impact_usd: 120000
+    mitigation: { name: Pre-briefing with the supervisor, cost_usd: 25000, probability_reduction: 0.40, impact_reduction: 0.20 }
+  - id: RSK-05
+    name: Branch staff adoption lags
+    category: Change
+    probability: 0.40
+    affected_tasks: [TRN-01, CUT-02]
+    schedule_impact_weeks: { optimistic: 1, most_likely: 3, pessimistic: 6 }
+    cost_impact_usd: 45000
+    mitigation: { name: Branch champions network, cost_usd: 30000, probability_reduction: 0.35, impact_reduction: 0.25 }
+  - id: RSK-06
+    name: Payments integration certification backlog
+    category: Vendor
+    probability: 0.30
+    affected_tasks: [INT-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 9 }
+    cost_impact_usd: 60000

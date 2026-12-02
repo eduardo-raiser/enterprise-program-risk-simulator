@@ -1,0 +1,168 @@
+{
+  "program": "Cross-Border Payments Platform",
+  "n_simulations": 10000,
+  "seed": 42,
+  "pert_lambda": 4.0,
+  "velocity": 1.0,
+  "weekly_burn_rate_usd": 150000.0,
+  "target_deadline_weeks": 74.0,
+  "approved_budget_usd": 12200000.0,
+  "deterministic_duration_weeks": 68.06666666666666,
+  "deterministic_critical_path": [
+    "GOV-01",
+    "GOV-02",
+    "PLT-01",
+    "DAT-02",
+    "QA-02",
+    "CMP-02",
+    "RLO-01",
+    "RLO-02",
+    "RLO-03",
+    "CMP-REM"
+  ],
+  "completion_weeks": {
+    "mean": 76.15571904581813,
+    "std": 5.621190562248119,
+    "p10": 69.0390619762357,
+    "p50": 75.87896236135921,
+    "p85": 82.06854645824598,
+    "p95": 85.72225073796442
+  },
+  "total_cost_usd": {
+    "mean": 12319095.85687272,
+    "std": 938312.4919635527,
+    "p10": 11142727.086339945,
+    "p50": 12270992.507635664,
+    "p85": 13310661.139945365,
+    "p95": 13919422.431248186
+  },
+  "probability_meet_deadline": 0.3621,
+  "probability_within_budget": 0.4705,
+  "probability_meet_both": 0.3616,
+  "criticality_index": {
+    "GOV-01": 1.0,
+    "GOV-02": 0.3678,
+    "ARC-01": 0.6185,
+    "CMP-01": 0.0137,
+    "SEC-01": 0.0001,
+    "PLT-01": 0.805,
+    "PLT-02": 0.0854,
+    "DAT-01": 0.1756,
+    "DAT-02": 0.8888,
+    "DAT-03": 0.0,
+    "INT-01": 0.0193,
+    "INT-02": 0.0061,
+    "INT-03": 0.0,
+    "SEC-02": 0.0004,
+    "SEC-03": 0.6073,
+    "UX-01": 0.0,
+    "PLT-03": 0.0001,
+    "QA-01": 0.0854,
+    "QA-02": 0.3926,
+    "CMP-02": 0.9845,
+    "OPS-01": 0.0155,
+    "RLO-01": 1.0,
+    "RLO-02": 1.0,
+    "RLO-03": 1.0,
+    "CMP-REM": 1.0
+  },
+  "tornado": [
+    {
+      "driver_id": "RSK-03",
+      "name": "Loss of a key ledger engineer",
+      "kind": "risk",
+      "spearman_rho": 0.428148
+    },
+    {
+      "driver_id": "DAT-02",
+      "name": "Ledger and settlement engine",
+      "kind": "task",
+      "spearman_rho": 0.342352
+    },
+    {
+      "driver_id": "CMP-REM",
+      "name": "Compliance remediation and re-certification (auto-injected by residency audit)",
+      "kind": "task",
+      "spearman_rho": 0.3065
+    },
+    {
+      "driver_id": "RSK-04",
+      "name": "Ledger misses throughput target",
+      "kind": "risk",
+      "spearman_rho": 0.278758
+    },
+    {
+      "driver_id": "RLO-03",
+      "name": "Mexico corridor rollout and hypercare",
+      "kind": "task",
+      "spearman_rho": 0.240899
+    },
+    {
+      "driver_id": "RSK-05",
+      "name": "Sanctions-screening vendor integration defects",
+      "kind": "risk",
+      "spearman_rho": 0.217101
+    },
+    {
+      "driver_id": "CMP-02",
+      "name": "Penetration test and compliance audit",
+      "kind": "task",
+      "spearman_rho": 0.210541
+    },
+    {
+      "driver_id": "RLO-02",
+      "name": "Canada to US corridor rollout",
+      "kind": "task",
+      "spearman_rho": 0.199024
+    },
+    {
+      "driver_id": "RSK-06",
+      "name": "Penetration test reports critical findings",
+      "kind": "risk",
+      "spearman_rho": 0.190636
+    },
+    {
+      "driver_id": "SEC-03",
+      "name": "AML and sanctions screening integration",
+      "kind": "task",
+      "spearman_rho": 0.170038
+    },
+    {
+      "driver_id": "PLT-01",
+      "name": "Cloud landing zone and networking",
+      "kind": "task",
+      "spearman_rho": 0.162344
+    },
+    {
+      "driver_id": "RSK-09",
+      "name": "Data-migration reconciliation breaks",
+      "kind": "risk",
+      "spearman_rho": 0.156943
+    },
+    {
+      "driver_id": "RSK-08",
+      "name": "Cloud region capacity or quota shortfall",
+      "kind": "risk",
+      "spearman_rho": 0.139057
+    },
+    {
+      "driver_id": "RSK-01",
+      "name": "Regulator demands re-architecture of cross-border data flows",
+      "kind": "risk",
+      "spearman_rho": 0.138145
+    },
+    {
+      "driver_id": "RLO-01",
+      "name": "Pilot launch (Canada domestic)",
+      "kind": "task",
+      "spearman_rho": 0.137506
+    }
+  ],
+  "active_mitigations": [],
+  "mitigation_cost_usd": 0.0,
+  "compliance_violations": 3,
+  "remediation_applied": true,
+  "remediation_expected_weeks": 9.066666666666665,
+  "remediation_cost_usd": 604000.0,
+  "latency_overhead_ms": 54.0
+}

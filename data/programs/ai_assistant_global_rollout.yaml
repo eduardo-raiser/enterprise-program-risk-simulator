@@ -1,0 +1,95 @@
+# Fictional enterprise AI assistant rollout. Illustrative inputs only.
+name: AI Assistant Global Rollout
+description: >-
+  Launch an internal generative-AI assistant to 40,000 employees across the US, Canada and
+  Mexico. No customer PII is processed; regional inference endpoints trade latency for
+  locality, which the auditor checks against a latency budget.
+region: US-EAST
+target_deadline_weeks: 42
+approved_budget_usd: 3800000
+weekly_burn_rate_usd: 85000
+team_size: 12
+team_velocity: 1.0
+estimated_ksloc: 18
+cocomo_ratings: { CPLX: H, PREC: L, FLEX: H, PMAT: N, PCAP: H }
+
+architecture_constraints:
+  handles_pii: false
+  residency_policy: UNRESTRICTED
+  storage_region: US-EAST
+  processing_regions: [US-EAST, CA-CENTRAL, MX-CENTRAL]
+  replication_regions: [US-EAST]
+  max_cross_region_latency_ms: 150
+  cross_region_calls_per_request: 1
+
+tasks:
+  - { id: PRD-01, name: "Product requirements and guardrail policy", workstream: Product, crew: 3,
+      estimate: { optimistic: 2, most_likely: 3, pessimistic: 5 }, depends_on: [] }
+  - { id: LGL-01, name: "Privacy and legal review", workstream: Governance, crew: 2,
+      estimate: { optimistic: 2, most_likely: 4, pessimistic: 8 }, depends_on: [PRD-01] }
+  - { id: MDL-01, name: "Model selection and evaluation harness", workstream: Model, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [PRD-01] }
+  - { id: MDL-02, name: "Prompt and fine-tuning iteration", workstream: Model, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 11 }, depends_on: [MDL-01] }
+  - { id: RAG-01, name: "Knowledge ingestion and retrieval", workstream: Model, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [PRD-01] }
+  - { id: PLT-01, name: "Inference platform and autoscaling", workstream: Platform, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [PRD-01] }
+  - { id: OPS-01, name: "Observability and cost controls", workstream: Platform, crew: 2,
+      estimate: { optimistic: 2, most_likely: 4, pessimistic: 7 }, depends_on: [PLT-01] }
+  - { id: INT-01, name: "SSO and workplace-app integrations", workstream: Integration, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 8 }, depends_on: [PLT-01] }
+  - { id: UX-01, name: "Client apps (web, desktop, mobile)", workstream: Experience, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [PRD-01] }
+  - { id: SEC-01, name: "Red-teaming and safety evaluations", workstream: Security, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [MDL-02] }
+  - { id: QA-01, name: "Load and answer-quality testing", workstream: Quality, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [MDL-02, RAG-01, PLT-01, INT-01, UX-01] }
+  - { id: RLO-01, name: "Internal beta", workstream: Rollout, crew: 3,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 6 }, depends_on: [QA-01, SEC-01, LGL-01] }
+  - { id: RLO-02, name: "Canada and Mexico regional rollout", workstream: Rollout, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [RLO-01] }
+  - { id: RLO-03, name: "General availability", workstream: Rollout, crew: 3,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 7 }, depends_on: [RLO-02, OPS-01] }
+
+risk_register:
+  - id: RSK-01
+    name: Model quality misses the acceptance bar
+    category: Model
+    probability: 0.40
+    affected_tasks: [MDL-02, QA-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 9 }
+    cost_impact_usd: 90000
+    mitigation: { name: Second candidate model in parallel evaluation, cost_usd: 70000, probability_reduction: 0.35, impact_reduction: 0.30 }
+  - id: RSK-02
+    name: GPU capacity shortage in a target region
+    category: Platform
+    probability: 0.30
+    affected_tasks: [PLT-01, QA-01]
+    schedule_impact_weeks: { optimistic: 1, most_likely: 3, pessimistic: 8 }
+    cost_impact_usd: 80000
+    mitigation: { name: Reserved accelerator capacity, cost_usd: 85000, probability_reduction: 0.55, impact_reduction: 0.10 }
+  - id: RSK-03
+    name: Red-team finds a prompt-injection path to internal data
+    category: Security
+    probability: 0.35
+    affected_tasks: [SEC-01, RLO-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 3, pessimistic: 7 }
+    cost_impact_usd: 60000
+    mitigation: { name: Security review embedded from design, cost_usd: 40000, probability_reduction: 0.30, impact_reduction: 0.25 }
+  - id: RSK-04
+    name: Works-council or legal objection delays regional launch
+    category: Governance
+    probability: 0.25
+    affected_tasks: [LGL-01, RLO-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 10 }
+    cost_impact_usd: 50000
+    mitigation: { name: Early stakeholder consultation, cost_usd: 20000, probability_reduction: 0.40, impact_reduction: 0.20 }
+  - id: RSK-05
+    name: Inference cost per user exceeds the plan
+    category: Cost
+    probability: 0.45
+    affected_tasks: [OPS-01, RLO-03]
+    schedule_impact_weeks: { optimistic: 1, most_likely: 2, pessimistic: 5 }
+    cost_impact_usd: 220000
+    mitigation: { name: Prompt caching and tiered model routing, cost_usd: 60000, probability_reduction: 0.35, impact_reduction: 0.40 }

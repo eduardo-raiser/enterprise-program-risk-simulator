@@ -1,0 +1,148 @@
+# Flagship demo program. Fictional; all figures are illustrative planning inputs.
+name: Cross-Border Payments Platform
+description: >-
+  Build a real-time payments and settlement platform serving Canada, the US and Mexico
+  corridors. Canadian customer PII must stay in Canada, but the current target design stores
+  and replicates it in US-EAST, which the residency audit flags.
+region: CA-CENTRAL
+target_deadline_weeks: 74
+approved_budget_usd: 12200000
+weekly_burn_rate_usd: 150000
+team_size: 18
+team_velocity: 1.0
+estimated_ksloc: 34
+cocomo_ratings: { CPLX: H, RELY: H, PMAT: N, TEAM: H, ACAP: H, TOOL: H }
+
+architecture_constraints:
+  handles_pii: true
+  residency_policy: STRICT_REGIONAL_ISOLATION
+  storage_region: US-EAST
+  processing_regions: [CA-CENTRAL, US-EAST]
+  replication_regions: [US-EAST]
+  max_cross_region_latency_ms: 150
+  cross_region_calls_per_request: 3
+
+tasks:
+  - { id: GOV-01, name: "Program charter and governance", workstream: Governance, crew: 3,
+      estimate: { optimistic: 2, most_likely: 3, pessimistic: 5 }, depends_on: [] }
+  - { id: GOV-02, name: "Vendor and cloud contracting", workstream: Governance, crew: 2,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 10 }, depends_on: [GOV-01] }
+  - { id: ARC-01, name: "Target architecture and decision records", workstream: Architecture, crew: 4,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [GOV-01] }
+  - { id: CMP-01, name: "Regulatory mapping (PIPEDA, CNBV, FinCEN)", workstream: Compliance, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 10 }, depends_on: [GOV-01] }
+  - { id: SEC-01, name: "Threat model and security architecture", workstream: Security, crew: 3,
+      estimate: { optimistic: 2, most_likely: 4, pessimistic: 7 }, depends_on: [ARC-01] }
+  - { id: PLT-01, name: "Cloud landing zone and networking", workstream: Platform, crew: 5,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [ARC-01, GOV-02] }
+  - { id: PLT-02, name: "CI/CD and observability", workstream: Platform, crew: 4,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 8 }, depends_on: [PLT-01] }
+  - { id: DAT-01, name: "Canonical payments data model", workstream: Data, crew: 4,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [ARC-01] }
+  - { id: DAT-02, name: "Ledger and settlement engine", workstream: Data, crew: 7,
+      estimate: { optimistic: 8, most_likely: 12, pessimistic: 20 }, depends_on: [DAT-01, PLT-01] }
+  - { id: DAT-03, name: "Data migration tooling", workstream: Data, crew: 3,
+      estimate: { optimistic: 4, most_likely: 7, pessimistic: 12 }, depends_on: [DAT-01] }
+  - { id: INT-01, name: "FX and payment-rail integrations (SWIFT, Interac, SPEI)", workstream: Integration, crew: 6,
+      estimate: { optimistic: 6, most_likely: 10, pessimistic: 18 }, depends_on: [ARC-01, CMP-01] }
+  - { id: INT-02, name: "Core banking adaptors", workstream: Integration, crew: 4,
+      estimate: { optimistic: 5, most_likely: 8, pessimistic: 14 }, depends_on: [DAT-01] }
+  - { id: INT-03, name: "Partner bank onboarding APIs", workstream: Integration, crew: 3,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 11 }, depends_on: [INT-01] }
+  - { id: SEC-02, name: "IAM, key management and tokenization", workstream: Security, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [SEC-01, PLT-01] }
+  - { id: SEC-03, name: "AML and sanctions screening integration", workstream: Security, crew: 4,
+      estimate: { optimistic: 5, most_likely: 8, pessimistic: 14 }, depends_on: [DAT-02, CMP-01] }
+  - { id: UX-01, name: "Customer and operations portal", workstream: Experience, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [ARC-01] }
+  - { id: PLT-03, name: "Resilience and disaster-recovery design", workstream: Platform, crew: 3,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [PLT-02, DAT-02] }
+  - { id: QA-01, name: "Test automation and synthetic data", workstream: Quality, crew: 3,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 10 }, depends_on: [PLT-02, DAT-01] }
+  - { id: QA-02, name: "Integration and performance testing", workstream: Quality, crew: 5,
+      estimate: { optimistic: 5, most_likely: 8, pessimistic: 14 },
+      depends_on: [DAT-02, INT-01, INT-02, SEC-02, UX-01, QA-01] }
+  - { id: CMP-02, name: "Penetration test and compliance audit", workstream: Compliance, crew: 4,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 11 }, depends_on: [SEC-03, QA-02] }
+  - { id: OPS-01, name: "Runbooks, on-call and SRE onboarding", workstream: Operations, crew: 3,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 7 }, depends_on: [PLT-03, QA-02] }
+  - { id: RLO-01, name: "Pilot launch (Canada domestic)", workstream: Rollout, crew: 5,
+      estimate: { optimistic: 3, most_likely: 4, pessimistic: 8 }, depends_on: [CMP-02, OPS-01, DAT-03] }
+  - { id: RLO-02, name: "Canada to US corridor rollout", workstream: Rollout, crew: 5,
+      estimate: { optimistic: 3, most_likely: 5, pessimistic: 9 }, depends_on: [RLO-01, INT-03] }
+  - { id: RLO-03, name: "Mexico corridor rollout and hypercare", workstream: Rollout, crew: 5,
+      estimate: { optimistic: 4, most_likely: 6, pessimistic: 11 }, depends_on: [RLO-02] }
+
+risk_register:
+  - id: RSK-01
+    name: Regulator demands re-architecture of cross-border data flows
+    category: Regulatory
+    probability: 0.30
+    affected_tasks: [CMP-01, ARC-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 10 }
+    cost_impact_usd: 150000
+    mitigation: { name: Early regulator pre-consultation, cost_usd: 60000, probability_reduction: 0.40, impact_reduction: 0.30 }
+  - id: RSK-02
+    name: Partner bank API delivery slips
+    category: Vendor
+    probability: 0.45
+    affected_tasks: [INT-01, INT-03]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 5, pessimistic: 12 }
+    cost_impact_usd: 80000
+    mitigation: { name: Dedicated integration squad with partner sandbox, cost_usd: 120000, probability_reduction: 0.30, impact_reduction: 0.25 }
+  - id: RSK-03
+    name: Loss of a key ledger engineer
+    category: People
+    probability: 0.25
+    affected_tasks: [DAT-02, SEC-03]
+    schedule_impact_weeks: { optimistic: 3, most_likely: 6, pessimistic: 12 }
+    cost_impact_usd: 200000
+    mitigation: { name: Retention bonuses and pair-ownership of the ledger, cost_usd: 90000, probability_reduction: 0.40, impact_reduction: 0.20 }
+  - id: RSK-04
+    name: Ledger misses throughput target
+    category: Technical
+    probability: 0.30
+    affected_tasks: [DAT-02, QA-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 9 }
+    cost_impact_usd: 120000
+    mitigation: { name: Early performance spike and load model, cost_usd: 70000, probability_reduction: 0.35, impact_reduction: 0.30 }
+  - id: RSK-05
+    name: Sanctions-screening vendor integration defects
+    category: Vendor
+    probability: 0.35
+    affected_tasks: [SEC-03]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 3, pessimistic: 8 }
+    cost_impact_usd: 60000
+    mitigation: { name: Second-vendor proof of concept, cost_usd: 80000, probability_reduction: 0.30, impact_reduction: 0.20 }
+  - id: RSK-06
+    name: Penetration test reports critical findings
+    category: Security
+    probability: 0.40
+    affected_tasks: [CMP-02, SEC-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 8 }
+    cost_impact_usd: 100000
+    mitigation: { name: Continuous threat modelling and early pen test, cost_usd: 85000, probability_reduction: 0.35, impact_reduction: 0.30 }
+  - id: RSK-07
+    name: Corridor stakeholders expand scope
+    category: Scope
+    probability: 0.50
+    affected_tasks: [INT-01, INT-02, RLO-02]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 3, pessimistic: 8 }
+    cost_impact_usd: 50000
+    mitigation: { name: Change control board with frozen corridor scope, cost_usd: 20000, probability_reduction: 0.40, impact_reduction: 0.20 }
+  - id: RSK-08
+    name: Cloud region capacity or quota shortfall
+    category: Platform
+    probability: 0.15
+    affected_tasks: [PLT-01, DAT-02]
+    schedule_impact_weeks: { optimistic: 1, most_likely: 2, pessimistic: 5 }
+    cost_impact_usd: 40000
+    mitigation: { name: Reserved capacity commitment, cost_usd: 45000, probability_reduction: 0.60, impact_reduction: 0.0 }
+  - id: RSK-09
+    name: Data-migration reconciliation breaks
+    category: Data
+    probability: 0.35
+    affected_tasks: [DAT-03, RLO-01]
+    schedule_impact_weeks: { optimistic: 2, most_likely: 4, pessimistic: 9 }
+    cost_impact_usd: 90000
+    mitigation: { name: Dual-run reconciliation harness, cost_usd: 60000, probability_reduction: 0.30, impact_reduction: 0.30 }
