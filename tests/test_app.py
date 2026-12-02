@@ -20,7 +20,11 @@ def app() -> AppTest:
 
 def test_app_starts_without_errors(app: AppTest) -> None:
     assert not app.exception
-    assert len(app.metric) == 6
+        # Six headline KPIs sit above the tabs; the Staffing tab adds COCOMO metrics after them.
+    headline = [m.label for m in app.metric[:6]]
+    assert headline[:2] == ["P50 completion", "P85 completion"]
+    assert headline[5] == "Residency violations"
+    assert len(app.metric) >= 6
     assert len(app.tabs) == 4
 
 
